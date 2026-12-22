@@ -6,10 +6,24 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from cadence import (  # noqa: E402
-    BargeInDetector, Endpointer, EnergyVad, IllegalTransition, JitterBuffer,
-    LatencyTracker, MockAsr, MockLlm, SentenceChunker, TranscriptMerger,
-    TurnMachine, TurnState, VadConfig, VoicePipeline, chunk_text, percentile,
-    silence_frame, sine_frame,
+    BargeInDetector,
+    Endpointer,
+    EnergyVad,
+    IllegalTransition,
+    JitterBuffer,
+    LatencyTracker,
+    MockAsr,
+    MockLlm,
+    SentenceChunker,
+    TranscriptMerger,
+    TurnMachine,
+    TurnState,
+    VadConfig,
+    VoicePipeline,
+    chunk_text,
+    percentile,
+    silence_frame,
+    sine_frame,
 )
 
 
@@ -211,12 +225,15 @@ class LatencyPipelineTests(unittest.TestCase):
 
     def test_pipeline_full_turn(self):
         frames, seq = [], 0
-        for i in range(10):   # silence
-            frames.append(silence_frame(seq, seq * 20)); seq += 1
-        for i in range(60):   # user speaks 1.2s
-            frames.append(speech(seq, seq * 20)); seq += 1
-        for i in range(80):   # silence -> endpoint -> agent speaks
-            frames.append(silence_frame(seq, seq * 20)); seq += 1
+        for _i in range(10):   # silence
+            frames.append(silence_frame(seq, seq * 20))
+            seq += 1
+        for _i in range(60):   # user speaks 1.2s
+            frames.append(speech(seq, seq * 20))
+            seq += 1
+        for _i in range(80):   # silence -> endpoint -> agent speaks
+            frames.append(silence_frame(seq, seq * 20))
+            seq += 1
         pipe = VoicePipeline(
             asr=MockAsr(["book a flight to Pune tomorrow morning"]),
             llm=MockLlm(["Sure, I found three options for tomorrow morning. "

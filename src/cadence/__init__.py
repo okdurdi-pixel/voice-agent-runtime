@@ -3,8 +3,7 @@ from .jitter import JitterBuffer, JitterStats
 from .latency import LatencyTracker, StageBudget, percentile
 from .pipeline import MockAsr, MockLlm, MockTts, VoicePipeline, provider_from_env
 from .transcripts import SentenceChunker, TranscriptMerger, chunk_text
-from .turn import (BargeInDetector, Endpointer, IllegalTransition, TurnMachine,
-                   TurnState)
+from .turn import BargeInDetector, Endpointer, IllegalTransition, TurnMachine, TurnState
 from .vad import AudioFrame, EnergyVad, VadConfig, silence_frame, sine_frame
 
 __all__ = [
