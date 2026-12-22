@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadence — realtime voice agent runtime</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,-apple-system,'Segoe UI',sans-serif;background:#fafafa;color:#18181b;font-size:14px}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+header{height:52px;background:#fff;border-bottom:1px solid #e4e4e7;display:flex;align-items:center;gap:16px;padding:0 20px}
+.logo{width:28px;height:28px;border:1px solid #d4d4d8;border-radius:8px;display:grid;place-items:center;color:#0f766e}
+header h1{font-size:15px;margin:0;font-weight:600}header .sub{color:#71717a;font-size:12px}
+header .spacer{flex:1}.tag{font-size:11px;border:1px solid #e4e4e7;border-radius:999px;padding:3px 10px;color:#52525b;background:#fff}
+.layout{display:grid;grid-template-columns:208px 1fr 320px;gap:0;min-height:calc(100vh - 52px)}
+nav{border-right:1px solid #e4e4e7;background:#fff;padding:16px 12px}
+nav .h{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#a1a1aa;margin:8px 8px}
+nav a{display:flex;gap:8px;align-items:center;padding:7px 8px;border-radius:6px;color:#3f3f46;text-decoration:none;font-size:13px}
+nav a.on{background:#f4f4f5;color:#18181b;font-weight:500}nav svg{flex:none}
+main{padding:20px;min-width:0}
+aside{border-left:1px solid #e4e4e7;background:#fff;padding:20px}
+.card{background:#fff;border:1px solid #e4e4e7;border-radius:10px;padding:16px;margin-bottom:16px}
+.card h2{font-size:13px;margin:0 0 4px;font-weight:600}.card p{color:#71717a;font-size:12px;margin:0 0 12px;line-height:1.5}
+aside h2{font-size:13px;margin:0 0 12px}
+button{background:#0f766e;color:#fff;border:1px solid #0f766e;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit}
+button.ghost{background:#fff;color:#18181b;border-color:#d4d4d8}
+button:hover{opacity:.9}
+label{display:block;font-size:12px;color:#52525b;margin:12px 0 4px}
+input[type=range]{width:100%;accent-color:#0f766e}
+select{width:100%;padding:7px;border:1px solid #d4d4d8;border-radius:8px;font-family:inherit;font-size:13px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;color:#71717a;font-weight:500;padding:6px 8px;border-bottom:1px solid #e4e4e7}
+td{padding:6px 8px;border-bottom:1px solid #f4f4f5;vertical-align:top}
+tr.sel td{background:#f4f4f5}tr.click{cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid #e4e4e7;border-radius:10px;padding:14px}
+.kpi .v{font-size:22px;font-weight:600}.kpi .l{font-size:11px;color:#71717a;margin-top:2px;text-transform:uppercase;letter-spacing:.06em}
+.bar{height:8px;background:#f4f4f5;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:#0f766e}
+.state{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #e4e4e7;border-radius:8px;margin-bottom:8px;font-size:12px;color:#71717a}
+.state.on{border-color:#0f766e;color:#18181b;font-weight:600}.dot{width:8px;height:8px;border-radius:50%;background:#d4d4d8}.state.on .dot{background:#0f766e}
+.pill{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid #e4e4e7}
+.pill.err{color:#b91c1c;border-color:#fecaca}.pill.ok{color:#15803d;border-color:#bbf7d0}.pill.warn{color:#b45309;border-color:#fde68a}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+small{color:#a1a1aa}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}nav,aside{border:0}}
+</style></head>
+<body>
+<header><div class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l2-6 3 12 3-9 2 3h5"/></svg></div>
+<div><h1>Cadence</h1></div><div class="sub">realtime voice agent runtime</div>
+<div class="spacer"></div><span class="tag">interactive demo · simulated data, labelled</span>
+<span class="tag mono">stdlib core</span></header>
+<div class="layout">
+<nav><div class="h">Workspace</div><a href="#" class="on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l2-6 3 12 3-9 2 3h5"/></svg>Call simulation</a><a href="#" class=""><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8 8l7 7"/></svg>Turn-taking</a><a href="#" class=""><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Latency budgets</a>
+<div class="h">About</div>
+<a href="../README.md">README</a><a href="../docs/ARCHITECTURE.md">Architecture</a>
+<a href="../docs/DECISIONS.md">Decision records</a></nav>
+<main>
+<div class="kpis">
+ <div class="kpi"><div class="v" id="k-turns">–</div><div class="l">Turns detected</div></div>
+ <div class="kpi"><div class="v" id="k-barge">–</div><div class="l">Barge-ins</div></div>
+ <div class="kpi"><div class="v" id="k-ttfa">–</div><div class="l">Est. TTFA p50</div></div>
+ <div class="kpi"><div class="v" id="k-endpoint">–</div><div class="l">Endpoint silence</div></div>
+</div>
+<div class="card"><h2>Simulated call — frame energy and VAD state</h2>
+<p>250 simulated 20&nbsp;ms frames: user speaks, agent replies, user barges in, agent replies again.
+Bars are frame energy (dBFS); accent bars are frames the VAD classifies as speech.
+Move the thresholds and re-run — hysteresis, hangover and endpointing are computed live in JS,
+mirroring <span class="mono">src/cadence/</span>.</p>
+<svg id="wave" width="100%" height="150" viewBox="0 0 750 150" preserveAspectRatio="none"></svg>
+<div class="row" style="margin-top:12px">
+<button id="run">Run simulation</button>
+<button class="ghost" id="noisy">Add background noise</button>
+<span class="pill" id="verdict">not run yet</span></div></div>
+<div class="grid2">
+<div class="card"><h2>Event log</h2><p>Turn-machine and pipeline events.</p>
+<table><thead><tr><th>Time</th><th>Event</th><th>Detail</th></tr></thead>
+<tbody id="events"></tbody></table></div>
+<div class="card"><h2>Latency budget per stage</h2>
+<p>Mock stage timings (labelled) against budget. Endpointing is measured from the simulation.</p>
+<div id="latency"></div></div>
+</div>
+</main>
+<aside>
+<h2>Inspector — VAD policy</h2>
+<label>On-threshold <span class="mono" id="on-v"></span> dBFS</label>
+<input type="range" id="on" min="-55" max="-25" value="-38">
+<label>Off-threshold (hysteresis) <span class="mono" id="off-v"></span> dBFS</label>
+<input type="range" id="off" min="-60" max="-30" value="-45">
+<label>Hangover <span class="mono" id="hang-v"></span> frames</label>
+<input type="range" id="hang" min="0" max="20" value="8">
+<label>Base endpoint silence <span class="mono" id="sil-v"></span> ms</label>
+<input type="range" id="sil" min="200" max="1200" step="50" value="600">
+<label>Barge-in sustained speech <span class="mono" id="barge-v"></span> ms</label>
+<input type="range" id="barge" min="0" max="600" step="20" value="240">
+<h2 style="margin-top:24px">Turn state machine</h2>
+<div id="states"></div>
+<p><small>Providers are labelled mocks (local, deterministic). Real ASR/TTS plug in
+behind the same interfaces and are env-gated — see README production mapping.</small></p>
+</aside>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let noise=false;
+function envelope(){
+  const f=[];const push=(n,db)=>{for(let i=0;i<n;i++)f.push(db+Math.sin(i*1.7)*3)};
+  push(10,-72);push(60,-16);push(60,-72);push(40,-15);push(80,-72);
+  if(noise)for(let i=0;i<f.length;i++)f[i]+= (Math.sin(i*12.9898)*43758.5453%1)*14+10;
+  return f;
+}
+function run(){
+  const on=+$('on').value,off=Math.min(+$('off').value,on-1),hang=+$('hang').value,
+        sil=+$('sil').value,bargeMs=+$('barge').value;
+  $('on-v').textContent=on;$('off-v').textContent=off;$('hang-v').textContent=hang;
+  $('sil-v').textContent=sil;$('barge-v').textContent=bargeMs;
+  const frames=envelope();let inSpeech=false,cand=0,hangLeft=0;
+  const speech=[],events=[];let state='listening',speechStart=0,lastSpeech=0,
+      agentUntil=-1,bargeSince=null,turns=0,barges=0,endpointSilence=0;
+  const path=['listening'];
+  frames.forEach((db,i)=>{
+    const t=i*20;
+    if(!inSpeech){ if(db>=on){if(++cand>=3){inSpeech=true;hangLeft=hang;
+      events.push([t,'speech_start','pre-roll 5 frames'])}} else cand=0; }
+    else if(db>=off){hangLeft=hang}
+    else if(--hangLeft<=0){inSpeech=false;events.push([t,'speech_end',''])}
+    speech.push(inSpeech);
+    if(state==='agent_speaking'){
+      if(inSpeech){ if(bargeSince===null)bargeSince=t;
+        if(t-bargeSince>=bargeMs){barges++;state='user_speaking';path.push('interrupted','user_speaking');
+          events.push([t,'barge_in','TTS cancelled, floor to user']);
+          speechStart=t;lastSpeech=t;bargeSince=null;} }
+      else bargeSince=null;
+      if(state==='agent_speaking'&&t>=agentUntil){state='listening';path.push('listening');
+        events.push([t,'agent_done',''])}
+      return;
+    }
+    if(state==='listening'&&inSpeech){state='user_speaking';path.push('user_speaking');speechStart=t}
+    if(inSpeech)lastSpeech=t;
+    if(state==='user_speaking'&&!inSpeech&&t-lastSpeech>=sil){
+      turns++;endpointSilence=t-lastSpeech;state='agent_speaking';
+      path.push('thinking','agent_speaking');
+      agentUntil=t+5200;
+      events.push([t,'endpoint',`utterance ${lastSpeech-speechStart}ms, silence ${t-lastSpeech}ms`]);
+      events.push([t,'asr_final','(mock transcript)']);
+      events.push([t,'tts_first_audio','first clause chunk (mock TTS)']);
+    }
+  });
+  if(state==='agent_speaking')path.push('listening');
+  const svg=$('wave');let bars='';
+  frames.forEach((db,i)=>{const h=Math.max(2,(db+80)/70*140);
+    bars+=`<rect x="${i*3}" y="${145-h}" width="2" height="${h}" fill="${speech[i]?'#0f766e':'#d4d4d8'}"/>`});
+  const yOn=145-((on+80)/70*140),yOff=145-((off+80)/70*140);
+  bars+=`<line x1="0" x2="750" y1="${yOn}" y2="${yOn}" stroke="#18181b" stroke-dasharray="4 3"/>`;
+  bars+=`<line x1="0" x2="750" y1="${yOff}" y2="${yOff}" stroke="#a1a1aa" stroke-dasharray="2 3"/>`;
+  svg.innerHTML=bars;
+  $('events').innerHTML=events.map(e=>`<tr><td class="mono">${e[0]}ms</td><td class="mono">${e[1]}</td><td>${e[2]}</td></tr>`).join('');
+  $('k-turns').textContent=turns;$('k-barge').textContent=barges;
+  $('k-endpoint').textContent=endpointSilence?endpointSilence+'ms':'–';
+  const stages=[['endpointing',endpointSilence||sil,600],['asr_final',140,200],
+    ['llm_ttft',280,350],['tts_ttfa',180,250],['transport',60,120]];
+  const ttfa=stages.reduce((a,s)=>a+s[1],0);
+  $('k-ttfa').textContent=ttfa+'ms';
+  $('latency').innerHTML=stages.map(s=>`<label>${s[0]} — ${s[1]}ms / ${s[2]}ms budget</label>
+    <div class="bar"><i style="width:${Math.min(100,s[1]/s[2]*100)}%;${s[1]>s[2]?'background:#b91c1c':''}"></i></div>`).join('')
+    +`<p style="margin-top:10px">Total ${ttfa}ms vs 1250ms budget — <b>${ttfa<=1250?'within budget':'over budget'}</b></p>`;
+  $('states').innerHTML=['listening','user_speaking','thinking','agent_speaking','interrupted']
+    .map(s=>`<div class="state ${path.includes(s)?'on':''}"><span class="dot"></span><span class="mono">${s}</span></div>`).join('')
+    +`<p><small>Path: ${path.join(' → ')}</small></p>`;
+  $('verdict').textContent=turns===2&&barges===1?'healthy: 2 turns, 1 barge-in'
+    :`check policy: ${turns} turns, ${barges} barge-ins`;
+  $('verdict').className='pill '+(turns===2&&barges===1?'ok':'warn');
+}
+$('run').onclick=run;
+$('noisy').onclick=()=>{noise=!noise;$('noisy').textContent=noise?'Remove noise':'Add background noise';run()};
+document.querySelectorAll('input[type=range]').forEach(el=>el.oninput=run);
+run();
+</script>
+</body></html>
